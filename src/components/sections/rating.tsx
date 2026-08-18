@@ -2,44 +2,9 @@
 
 import { useState, useCallback, useEffect } from "react";
 import Image from "next/image";
+import { motion } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { TestimonialsCarousel, type Testimonial } from "@/components/ui/testimonials-carousel";
 import { cn } from "@/lib/utils";
-
-const TESTIMONIALS: Testimonial[] = [
-  {
-    id: 1,
-    name: "Kak Gia",
-    role: "Kelas Starter",
-    content:
-      "Testimoni ikut kelas starter di Qurantiva seru, merasa dirangkul dan penilaiannya bukan judge dengan ekspresi negatif tapi riil dinilai sesuai dengan standar yang telah ditentukan. Pokoknya seru dan jadi paham sejauh mana tingkat bacaan Qur'an-ku. Sharing ilmunya asyik banget nggak yang kaku, jadi penasaran belajar di Qurantiva selanjutnya...",
-    rating: 5,
-  },
-  {
-    id: 2,
-    name: "Kak Anggra",
-    role: "Kelas Privat 1-on-1",
-    content:
-      "Alhamdulillah, selama ngaji di Qurantiva saya merasa sangat terbantu dalam proses belajar Al-Qur'an. Awalnya masih ada beberapa bacaan yang kurang tepat dan kadang masih ragu, tapi setelah belajar di sini Alhamdulillah saya jadi lebih paham dan lebih aware sama bacaan sendiri, terutama dari segi tajwid dan makhraj. Tutornya juga masyaAllah baik, sabar, dan enak banget diajak belajar. Kalau ada yang salah, langsung dikoreksi dan dijelasin sampai paham, jadi nggak takut buat salah atau bertanya. Menurut saya, pembelajarannya seru dan nggak monoton, tambah ada komentar yang harus dihafal tapi pakai nada, jadinya proses belajar terasa lebih nyaman dan seru. Saya merasa termotivasi untuk terus memperbaiki bacaan dan mendekatkan diri kepada Al-Qur'an. Pokoknya, pengalaman ngaji di Qurantiva sejauh ini sangat berkesan dan bermanfaat banget bagi saya. Jazakumullahu khairan katsiran untuk Kakak tutor dan seluruh tim Qurantiva yang sudah berkerjasama, bilkhusus Kak Childani dan Kak Shahifah. Semoga Qurantiva semakin berkembang dan bisa membantu lebih banyak orang untuk belajar Al-Qur'an.",
-    rating: 5,
-  },
-  {
-    id: 3,
-    name: "Kak Zahra",
-    role: "Kelas Privat 1-on-1",
-    content:
-      "Saya baru 2 kali pertemuan, tapi sejauh ini pembelajaran sangat seru dan sangat mudah untuk dipahami, selain itu pengajarnya yaitu Kak Childa juga asik sehingga penyampaian materinya dapat diterima dengan baik.",
-    rating: 5,
-  },
-  {
-    id: 4,
-    name: "Kak Nita",
-    role: "Kelas Privat 1-on-1",
-    content:
-      "Alhamdulillah saya bisa terbantu banget bisa membaca dan mengucapkan dengan cara yang benar. Cara penyampaian tutor sangat suka dan sabar banget. Masuk banget sama saya yang harus telaten karena saya pelupa dan lelet. Metodenya mudah dipahami dan terarah. Alhamdulillah saya bisa ketemu dengan Qurantiva.",
-    rating: 5,
-  },
-];
 
 const PROGRAM_PHOTOS = [
   "/assets/testimonials/program-1.webp",
@@ -50,27 +15,28 @@ const PROGRAM_PHOTOS = [
 ];
 
 const WA_SCREENSHOTS = [
-  "/assets/testimonials/wa-1.webp",
-  "/assets/testimonials/wa-2.webp",
-  "/assets/testimonials/wa-3.webp",
-  "/assets/testimonials/wa-4.webp",
-  "/assets/testimonials/wa-5.webp",
+  { src: "/assets/testimonials/wa-1.webp", name: "Kak Gia", role: "Kelas Starter" },
+  { src: "/assets/testimonials/wa-2.webp", name: "Kak Anggra", role: "Kelas Privat 1-on-1" },
+  { src: "/assets/testimonials/wa-3.webp", name: "Kak Zahra", role: "Kelas Privat 1-on-1" },
+  { src: "/assets/testimonials/wa-4.webp", name: "Kak Nita", role: "Kelas Privat 1-on-1" },
+  { src: "/assets/testimonials/wa-5.webp", name: "Santri Qurantiva", role: "Kelas Privat 1-on-1" },
 ];
 
 export function Rating() {
   const [photoIndex, setPhotoIndex] = useState(0);
   const [waIndex, setWaIndex] = useState(0);
+  const [waDir, setWaDir] = useState(1);
+  const [photoDir, setPhotoDir] = useState(1);
   const [lightbox, setLightbox] = useState<string | null>(null);
 
   const photoCount = PROGRAM_PHOTOS.length;
   const waCount = WA_SCREENSHOTS.length;
-  const waVisible = 4;
-  const waMaxIndex = Math.max(0, waCount - waVisible);
 
-  const goPhotoPrev = useCallback(() => setPhotoIndex((p) => (p - 1 + photoCount) % photoCount), [photoCount]);
-  const goPhotoNext = useCallback(() => setPhotoIndex((p) => (p + 1) % photoCount), [photoCount]);
-  const goWaPrev = useCallback(() => setWaIndex((p) => Math.max(0, p - 1)), []);
-  const goWaNext = useCallback(() => setWaIndex((p) => Math.min(waMaxIndex, p + 1)), [waMaxIndex]);
+  const goPhotoPrev = useCallback(() => { setPhotoDir(-1); setPhotoIndex((p) => (p - 1 + photoCount) % photoCount); }, [photoCount]);
+  const goPhotoNext = useCallback(() => { setPhotoDir(1); setPhotoIndex((p) => (p + 1) % photoCount); }, [photoCount]);
+
+  const goWaPrev = useCallback(() => { setWaDir(-1); setWaIndex((p) => (p - 1 + waCount) % waCount); }, [waCount]);
+  const goWaNext = useCallback(() => { setWaDir(1); setWaIndex((p) => (p + 1) % waCount); }, [waCount]);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -86,119 +52,172 @@ export function Rating() {
   }, [lightbox]);
 
   return (
-    <TestimonialsCarousel
-      testimonials={TESTIMONIALS}
-      subtitle="Dengar langsung dari santri dan orang tua santri Qurantiva."
+    <section
+      id="rating"
+      aria-labelledby="rating-heading"
+      className="bg-accent-950 py-20 lg:py-28"
     >
-      {/* Foto saat program — landscape slider */}
-      <div className="mt-16">
-        <div className="flex items-end justify-between">
-          <div>
-            <h3 className="text-2xl font-bold text-white">Foto saat program</h3>
-            <p className="mt-2 max-w-3xl text-accent-300">
-              Dokumentasi langsung dari sesi belajar santri Qurantiva.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={goPhotoPrev}
-              className="flex size-9 items-center justify-center rounded-full border border-accent-700 text-accent-300 transition-colors hover:bg-accent-800"
-              aria-label="Sebelumnya"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
-            <button
-              onClick={goPhotoNext}
-              className="flex size-9 items-center justify-center rounded-full border border-accent-700 text-accent-300 transition-colors hover:bg-accent-800"
-              aria-label="Berikutnya"
-            >
-              <ChevronRight className="size-4" />
-            </button>
-          </div>
-        </div>
-
-        <div
-          className="mt-6 cursor-pointer overflow-hidden rounded-2xl border border-accent-700 bg-accent-900"
-          onClick={() => setLightbox(PROGRAM_PHOTOS[photoIndex])}
-        >
-          <div className="relative h-[320px] w-full sm:h-[420px] lg:h-[500px]">
-            <Image
-              src={PROGRAM_PHOTOS[photoIndex]}
-              alt={`Foto program Qurantiva ${photoIndex + 1}`}
-              fill
-              className="object-cover transition-transform duration-300 hover:scale-[1.02]"
-              sizes="100vw"
-              priority
-            />
-          </div>
-        </div>
-
-        <div className="mt-4 flex justify-center gap-2">
-          {PROGRAM_PHOTOS.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setPhotoIndex(index)}
-              className="flex size-6 items-center justify-center rounded-full"
-              aria-label={`Foto ${index + 1}`}
-            >
-              <span
-                className={cn(
-                  "h-2 rounded-full transition-all duration-300",
-                  index === photoIndex ? "w-6 bg-primary-500" : "w-2 bg-accent-600 hover:bg-accent-500",
-                )}
-              />
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Testimoni WhatsApp — thumbnail strip with slider */}
-      <div className="mt-16">
-        <div className="flex items-end justify-between">
-          <div>
-            <h3 className="text-2xl font-bold text-white">Testimoni via WhatsApp</h3>
-            <p className="mt-2 max-w-3xl text-accent-300">
-              Tangkapan layar percakapan langsung dari santri dan orang tua santri.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={goWaPrev}
-              disabled={waIndex === 0}
-              className="flex size-9 items-center justify-center rounded-full border border-accent-700 text-accent-300 transition-colors hover:bg-accent-800 disabled:opacity-30 disabled:hover:bg-transparent"
-              aria-label="Sebelumnya"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
-            <button
-              onClick={goWaNext}
-              disabled={waIndex >= waMaxIndex}
-              className="flex size-9 items-center justify-center rounded-full border border-accent-700 text-accent-300 transition-colors hover:bg-accent-800 disabled:opacity-30 disabled:hover:bg-transparent"
-              aria-label="Berikutnya"
-            >
-              <ChevronRight className="size-4" />
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-6 overflow-hidden">
-          <div
-            className="flex gap-4 transition-transform duration-500 ease-out"
-            style={{ transform: `translateX(-${waIndex * (100 / waVisible)}%)` }}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Section header */}
+        <div className="mx-auto mb-12 max-w-3xl text-center">
+          <h2
+            id="rating-heading"
+            className="text-3xl font-bold text-white sm:text-4xl"
           >
-            {WA_SCREENSHOTS.map((src, index) => (
+            Apa kata mereka
+          </h2>
+          <p className="mx-auto mt-3 max-w-3xl text-lg text-accent-300">
+            Dengar langsung dari santri dan orang tua santri Qurantiva.
+          </p>
+        </div>
+
+        {/* Testimoni via WhatsApp — 3-card slider with loop */}
+        <div>
+          <div className="flex items-end justify-between">
+            <div>
+              <h3 className="text-xl font-bold text-white sm:text-2xl">Testimoni via WhatsApp</h3>
+              <p className="mt-2 max-w-3xl text-sm text-accent-300 sm:text-base">
+                Tangkapan layar percakapan langsung dari santri dan orang tua santri.
+              </p>
+            </div>
+            <div className="flex gap-2">
               <button
-                key={src}
-                onClick={() => setLightbox(src)}
-                className="group relative aspect-[9/16] w-full shrink-0 overflow-hidden rounded-xl border border-accent-700 bg-accent-900"
-                style={{ width: `calc(${100 / waVisible}% - ${(waVisible - 1) * 4 / waVisible}px)` }}
+                onClick={goWaPrev}
+                className="flex size-9 items-center justify-center rounded-full border border-accent-700 text-accent-300 transition-colors hover:bg-accent-800"
+                aria-label="Sebelumnya"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+              <button
+                onClick={goWaNext}
+                className="flex size-9 items-center justify-center rounded-full border border-accent-700 text-accent-300 transition-colors hover:bg-accent-800"
+                aria-label="Berikutnya"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-6 overflow-hidden">
+            <motion.div
+              key={waIndex}
+              initial={{ opacity: 0, x: waDir * 80 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {[0, 1, 2].map((offset) => {
+                const itemIndex = (waIndex + offset) % waCount;
+                const item = WA_SCREENSHOTS[itemIndex];
+                return (
+                  <button
+                    key={itemIndex}
+                    onClick={() => setLightbox(item.src)}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-accent-700 bg-accent-900 text-left shadow-lg shadow-accent-950/50"
+                  >
+                    <div className="flex h-[440px] items-center justify-center bg-accent-950">
+                      <Image
+                        src={item.src}
+                        alt={`Testimoni WhatsApp dari ${item.name}`}
+                        width={1080}
+                        height={1920}
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      />
+                    </div>
+                    <div className="border-t border-accent-800 px-4 py-3">
+                      <p className="text-sm font-semibold text-white">{item.name}</p>
+                      <p className="text-xs text-accent-400">{item.role}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </motion.div>
+          </div>
+
+          <div className="mt-4 flex justify-center gap-2">
+            {WA_SCREENSHOTS.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => { setWaDir(index > waIndex ? 1 : -1); setWaIndex(index); }}
+                className="flex size-6 items-center justify-center rounded-full"
+                aria-label={`Testimoni ${index + 1}`}
+              >
+                <span
+                  className={cn(
+                    "h-2 rounded-full transition-all duration-300",
+                    index === waIndex ? "w-6 bg-primary-500" : "w-2 bg-accent-600 hover:bg-accent-500",
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Foto saat program — landscape slider with loop */}
+        <div className="mt-16">
+          <div className="flex items-end justify-between">
+            <div>
+              <h3 className="text-xl font-bold text-white sm:text-2xl">Foto saat program</h3>
+              <p className="mt-2 max-w-3xl text-sm text-accent-300 sm:text-base">
+                Dokumentasi langsung dari sesi belajar santri Qurantiva.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={goPhotoPrev}
+                className="flex size-9 items-center justify-center rounded-full border border-accent-700 text-accent-300 transition-colors hover:bg-accent-800"
+                aria-label="Sebelumnya"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+              <button
+                onClick={goPhotoNext}
+                className="flex size-9 items-center justify-center rounded-full border border-accent-700 text-accent-300 transition-colors hover:bg-accent-800"
+                aria-label="Berikutnya"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            className="mt-6 cursor-pointer overflow-hidden rounded-2xl border border-accent-700 bg-accent-900"
+            onClick={() => setLightbox(PROGRAM_PHOTOS[photoIndex])}
+          >
+            <div className="relative h-[320px] w-full sm:h-[420px] lg:h-[500px]">
+              <motion.div
+                key={photoIndex}
+                initial={{ opacity: 0, x: photoDir * 60 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+                className="absolute inset-0"
               >
                 <Image
-                  src={src}
-                  alt={`Testimoni WhatsApp ${index + 1}`}
+                  src={PROGRAM_PHOTOS[photoIndex]}
+                  alt={`Foto program Qurantiva ${photoIndex + 1}`}
                   fill
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                  sizes="25vw"
+                  className="object-cover transition-transform duration-300 hover:scale-[1.02]"
+                  sizes="100vw"
+                  priority
+                />
+              </motion.div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex justify-center gap-2">
+            {PROGRAM_PHOTOS.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => { setPhotoDir(index > photoIndex ? 1 : -1); setPhotoIndex(index); }}
+                className="flex size-6 items-center justify-center rounded-full"
+                aria-label={`Foto ${index + 1}`}
+              >
+                <span
+                  className={cn(
+                    "h-2 rounded-full transition-all duration-300",
+                    index === photoIndex ? "w-6 bg-primary-500" : "w-2 bg-accent-600 hover:bg-accent-500",
+                  )}
                 />
               </button>
             ))}
@@ -224,12 +243,12 @@ export function Rating() {
               src={lightbox}
               alt="Testimoni"
               width={1080}
-              height={1080}
+              height={1920}
               className="h-auto max-h-[90vh] w-auto max-w-[90vw] rounded-lg object-contain"
             />
           </div>
         </div>
       )}
-    </TestimonialsCarousel>
+    </section>
   );
 }
