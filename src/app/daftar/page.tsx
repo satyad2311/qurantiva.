@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import Script from "next/script";
+import { Suspense }  from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -41,6 +42,13 @@ export const metadata: Metadata = {
 export default function DaftarPage() {
   return (
     <>
+<Script id="google-ads-conversion" strategy="afterInteractive">
+     {`
+       window.dataLayer = window.dataLayer || [];
+       function gtag(){dataLayer.push(arguments);}
+       gtag('event', 'conversion', {'send_to': 'AW-18638824927/klbpCID35c0dEN_L17dF'});
+     `}
+   </Script>
       <Navbar />
       <main id="main-content" className="flex flex-1 flex-col bg-white">
         <div className="mx-auto w-full max-w-7xl px-4 pt-28 pb-16 sm:px-6 sm:pb-12 lg:pt-32 lg:pb-16">
